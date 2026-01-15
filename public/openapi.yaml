@@ -1,0 +1,147 @@
+openapi: 3.0.0
+info:
+  title: Translation Management Service API
+  description: High-performance API for managing and exporting translations.
+  version: 1.0.0
+servers:
+  - url: http://localhost
+    description: Local Development Server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+security:
+  - bearerAuth: []
+paths:
+  /api/login:
+    post:
+      summary: User Login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+        '401':
+          description: Invalid credentials
+
+  /api/translations:
+    get:
+      summary: List Translations
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: tag
+          schema:
+            type: string
+        - in: query
+          name: key
+          schema:
+            type: string
+        - in: query
+          name: content
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paginated list of translations
+    post:
+      summary: Create Translation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - key
+                - translations
+              properties:
+                key:
+                  type: string
+                tags:
+                  type: array
+                  items:
+                    type: string
+                translations:
+                  type: object
+                  additionalProperties:
+                    type: string
+                  example:
+                    en: "Hello"
+                    fr: "Bonjour"
+      responses:
+        '201':
+          description: Created successfully
+
+  /api/translations/{key}:
+    get:
+      summary: Get Translation Details
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Translation details
+        '404':
+          description: Key not found
+    put:
+      summary: Update Translation Content
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+                - locale
+              properties:
+                content:
+                  type: string
+                locale:
+                  type: string
+      responses:
+        '200':
+          description: Updated successfully
+
+  /api/export:
+    get:
+      summary: Export Translations
+      parameters:
+        - in: query
+          name: locale
+          schema:
+            type: string
+      responses:
+        '200':
+          description: JSON Export
+          content:
+            application/json:
+              schema:
+                type: object
